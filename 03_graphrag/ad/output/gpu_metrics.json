@@ -1,0 +1,9 @@
+{
+  "total_entities": 279,
+  "total_relationships": 495,
+  "semantic_cross_links": 65,
+  "gpu_seconds": 9.66,
+  "est_cpu_seconds": 85.1,
+  "speedup_x": 8.8,
+  "peak_vram_mb": 2712.1
+}

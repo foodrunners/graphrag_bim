@@ -42,7 +42,24 @@
     "effective_from": null,
     "applies_when": "Identify the project submission date and the relevant revision. Section A.1 describes acceptable and alternative solutions.",
     "url": "https://isomer-user-content.by.gov.sg/338/9b829cff-5743-47b1-8fbf-b4c8f426d6df/approved-document-v7-07.pdf",
-    "scope_source": "https://www1.bca.gov.sg/safety-and-standards/building-control-act/"
+    "scope_source": "https://www1.bca.gov.sg/safety-and-standards/building-control-act/",
+    "sha256": "e24cdc85d7426c46b45d7cabc2e3b537ef892fbcd4ea828b11b9a6a3bc8624bc"
+  },
+  {
+    "source_id": "lta_vp2019v1.1",
+    "document_id": "doc:lta-vehicle-parking",
+    "document_label": "Code of Practice on Vehicle Parking Provision in Development Proposals",
+    "authority": "LTA",
+    "document": "Code of Practice on Vehicle Parking Provision in Development Proposals",
+    "edition": "2019 Revised Edition (Version 1.1, Jan 2024)",
+    "source_kind": "technical code",
+    "checked_on": "2026-12-06",
+    "revision_date": "2024-01-01",
+    "effective_from": null,
+    "applies_when": "Vehicle parking provision, parking lot/ramp dimensions, headroom, and accessible/motorcycle/heavy vehicle parking layouts in development proposals.",
+    "url": "https://www.lta.gov.sg/content/dam/ltagov/industry_innovations/industry_matters/development_construction_resources/vehicle_parking/pdf/cop_on_vehicle_parking_provision_in_development_proposals_2019_edition.pdf",
+    "scope_source": "https://www.lta.gov.sg/content/ltagov/en/industry_innovations/industry_matters/development_construction_specifications_resources/vehicle_parking/requirements_for_vehicle_parking_proposals.html",
+    "sha256": "2ca3bf0e1317b217d067cea877e2e7d28e1693bc0bd1006317147932bfd94778"
   },
   {
     "source_id": "ifcsg2609",

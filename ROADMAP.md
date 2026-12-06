@@ -9,7 +9,9 @@ Current branch: `feat/ifcsg-semantic-layer` (GitHub: `https://github.com/foodrun
 - [x] **SCDF Fire Code 2023 (7 Jul 2026 consolidated PDF, 540 pages)** pinned (`01_source/scdf_edition.json`), extracted to `02_evidence/output/scdf/records.jsonl`, initialized for GraphRAG (`03_graphrag/scdf/`), and wired live into the local workbench UI (`http://127.0.0.1:8000`).
 - [x] **Obsidian Graph View export** (`_tools/export_obsidian.py`) + color-coded `.obsidian/graph.json`.
 - [x] **Portable index backup zip** (`sg_bim_graphrag_output_2026.zip`, `50.89 MB`, zero `.env`/cache) ready for Google Drive.
-- [x] **Local Search UI Workbench** (`_tools/ui_app.py` at `http://127.0.0.1:8000`) showing BCA Design Requirements + SCDF Fire Code (540p) alongside CORENET X IFC+SG Model Requirements.
+- [x] **Local Search UI Workbench** (`_tools/ui_app.py` at `http://127.0.0.1:8000`) showing BCA Design Requirements + SCDF Fire Code (540p) + BCA Approved Document V7.08 + LTA Vehicle Parking Code alongside CORENET X IFC+SG Model Requirements.
+- [x] **BCA Approved Document V7.08 (85 pages, Oct 2025)** extracted & GPU-embedded via Google Colab (`Tesla T4`, `BAAI/bge-large-en-v1.5`) — `279` entities (`16` Sections, `189` Clauses, `45` Tables, `28` Standards) and `495` relationships (`65` GPU cross-section links).
+- [x] **LTA Code of Practice on Vehicle Parking Provision (96 pages, 2019 Rev v1.1 Jan 2024)** extracted & GPU-embedded via Google Colab — `142` entities (`49` Clauses, `46` Geometry Diagrams, `33` Tables, `13` Chapters), `353` links, and `46` cross-agency `LTA <-> BCA Approved Document` matches, exported to Obsidian Vault & wired into `_tools/ui_app.py` (`_tools/colab_gpu_code_indexer.ipynb` saved as reusable template).
 
 ## Stage 03 Indexing Options (Choose Track A or Track B for Each New Code)
 - **Track A — Microsoft GraphRAG (`graphrag index`):** Uses `gemini-3.8-flash` + `gemini-embedding-2` with `max_gleanings: 0`, `max_cluster_size: 25`, `use_lcc: false` (already default in `_tools/prepare.py`). Best when you want Microsoft's `graphrag query --method local|global` CLI and community reports.

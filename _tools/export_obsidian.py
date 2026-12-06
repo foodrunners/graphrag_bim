@@ -295,11 +295,56 @@ def _append_cross_links(ifcsg_dest, ifcsg_map, target_map, csv_path, section_tit
     return added
 
 
+def _append_lta_ad_cross_links(lta_dest, lta_map, ad_map, csv_path, min_score=0.68):
+    """Append GPU-discovered cross-agency LTA <-> BCA Approved Document wikilinks into exported LTA notes."""
+    if not csv_path.is_file() or not lta_map or not ad_map:
+        return 0
+    df = pd.read_csv(csv_path)
+    df = df[df["cosine_score"] >= min_score].copy()
+    by_lta = defaultdict(list)
+    for r in df.itertuples(index=False):
+        lta_t = str(r.lta_entity)
+        ad_t = str(r.ad_entity)
+        if lta_t in lta_map and ad_t in ad_map:
+            by_lta[lta_t].append((float(r.cosine_score), ad_t, ad_map[ad_t]))
+
+    added = 0
+    for lta_t, matches in by_lta.items():
+        matches.sort(key=lambda item: (-item[0], item[1]))
+        note_path = lta_dest / f"{lta_map[lta_t]}.md"
+        if not note_path.is_file():
+            continue
+        lines = ["", "## Linked BCA Approved Document Nodes (Colab GPU Match)", ""]
+        for score, ad_t, target_note in matches[:5]:
+            lines.append(f"- [[{target_note}|{ad_t}]] (GPU cosine `{score:.3f}`)")
+            added += 1
+        with note_path.open("a", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+    return added
+
+
+def _append_agency_root_bridges(ifc_dest, ifc_map, ad_map, lta_map):
+    """Connect CORENET X AGENCY: BCA and AGENCY: LTA hub nodes to the new AD and LTA root regulation notes."""
+    added = 0
+    bridges = [
+        ("AGENCY: BCA", "DOCUMENT: BCA Approved Document V7.08", ad_map, "BCA Approved Document V7.08 Root"),
+        ("AGENCY: LTA", "DOCUMENT: LTA Vehicle Parking Code (2019 Rev v1.1)", lta_map, "LTA Vehicle Parking Code Root"),
+    ]
+    for ag_title, doc_title, target_map, label in bridges:
+        if ag_title in ifc_map and doc_title in target_map:
+            note_path = ifc_dest / f"{ifc_map[ag_title]}.md"
+            if note_path.is_file():
+                with note_path.open("a", encoding="utf-8") as handle:
+                    handle.write(f"\n## Linked Regulatory Code Root\n\n- [[{target_map[doc_title]}|{doc_title}]] ({label})\n")
+                added += 1
+    return added
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--scope",
-        choices=["multicode", "full", "scdf", "ifcsg", "ifcsg_graph", "all"],
+        choices=["multicode", "full", "scdf", "ad", "lta_parking", "ifcsg", "ifcsg_graph", "all"],
         default="all",
         help="Which graph(s) to export to 03_graphrag/obsidian_graph/.",
     )
@@ -310,6 +355,8 @@ def main():
     mc_map = {}
     full_map = {}
     scdf_map = {}
+    ad_map = {}
+    lta_map = {}
 
     if args.scope in {"multicode", "all"}:
         dest, n, e, mc_map = export_graphrag_scope("multicode", "MC", min_degree=args.min_degree)
@@ -332,6 +379,18 @@ def main():
             dest, n, e, scdf_map = export_graphrag_scope("scdf", "SCDF", min_degree=deg, folder_name=f"scdf_hubs_deg{deg}")
             print(f"Exported scdf (min_degree={deg}) -> {dest} ({n} notes, {e} links)")
 
+    if args.scope in {"ad", "all"} and (GRAPHRAG_DIR / "ad" / "output" / "entities.parquet").is_file():
+        ad_dest, n, e, ad_map = export_graphrag_scope("ad", "AD", filter_term=args.filter, min_degree=args.min_degree)
+        print(f"Exported ad -> {ad_dest} ({n} notes, {e} links)")
+
+    if args.scope in {"lta_parking", "all"} and (GRAPHRAG_DIR / "lta_parking" / "output" / "entities.parquet").is_file():
+        lta_dest, n, e, lta_map = export_graphrag_scope("lta_parking", "LTA", filter_term=args.filter, min_degree=args.min_degree)
+        lad_csv = ROOT / "05_ifcsg/output/lta_to_bca_ad_matches.csv"
+        if not lad_csv.is_file():
+            lad_csv = GRAPHRAG_DIR / "lta_parking/output/lta_to_bca_ad_matches.csv"
+        lta_ad_links = _append_lta_ad_cross_links(lta_dest, lta_map, ad_map, lad_csv)
+        print(f"Exported lta_parking -> {lta_dest} ({n} notes, {e} links + {lta_ad_links} BCA-AD cross-links)")
+
     if args.scope in {"ifcsg_graph", "all"} and (GRAPHRAG_DIR / "ifcsg" / "output" / "entities.parquet").is_file():
         if args.filter:
             ifc_dest, n, e, ifc_map = export_graphrag_scope("ifcsg", "IFCSG-G", filter_term=args.filter, min_degree=args.min_degree, folder_name="ifcsg_full")
@@ -340,7 +399,8 @@ def main():
             ifc_dest, n, e, ifc_map = export_graphrag_scope("ifcsg", "IFCSG-G", min_degree=args.min_degree, folder_name="ifcsg_full")
             bca_links = _append_cross_links(ifc_dest, ifc_map, full_map, ROOT / "05_ifcsg/output/bca_to_ifcsg_matches.csv", "Linked BCA Accessibility Nodes (Vector Match)")
             scdf_links = _append_cross_links(ifc_dest, ifc_map, scdf_map, ROOT / "05_ifcsg/output/scdf_to_ifcsg_matches.csv", "Linked SCDF Fire Code Nodes (Vector Match)")
-            print(f"Exported ifcsg_graph -> {ifc_dest} ({n} notes, {e} links + {bca_links} BCA cross-links + {scdf_links} SCDF cross-links)")
+            root_links = _append_agency_root_bridges(ifc_dest, ifc_map, ad_map, lta_map)
+            print(f"Exported ifcsg_graph -> {ifc_dest} ({n} notes, {e} links + {bca_links} BCA cross-links + {scdf_links} SCDF cross-links + {root_links} AD/LTA agency bridges)")
 
     if args.scope in {"ifcsg", "all"}:
         dest, n = export_ifcsg_bridge(full_title_map=full_map, multicode_title_map=mc_map, scdf_title_map=scdf_map)

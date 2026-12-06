@@ -17,11 +17,22 @@ from watch_index import ascii_bar, read_index_status
 ROOT = Path(__file__).resolve().parents[1]
 FULL_OUT = ROOT / "03_graphrag" / "full" / "output"
 SCDF_OUT = ROOT / "03_graphrag" / "scdf" / "output"
+AD_OUT = ROOT / "03_graphrag" / "ad" / "output"
+LTA_OUT = ROOT / "03_graphrag" / "lta_parking" / "output"
 IFCSG_OUT = ROOT / "03_graphrag" / "ifcsg" / "output"
 SCDF_JSONL = ROOT / "02_evidence" / "output" / "scdf" / "records.jsonl"
+AD_JSONL = ROOT / "02_evidence" / "output" / "ad" / "records.jsonl"
+LTA_JSONL = ROOT / "02_evidence" / "output" / "lta_parking" / "records.jsonl"
 MATCHES_CSV = ROOT / "05_ifcsg" / "output" / "bca_to_ifcsg_matches.csv"
 SCDF_MATCHES_CSV = ROOT / "05_ifcsg" / "output" / "scdf_to_ifcsg_matches.csv"
+LTA_AD_MATCHES_CSV = (
+    ROOT / "05_ifcsg" / "output" / "lta_to_bca_ad_matches.csv"
+    if (ROOT / "05_ifcsg" / "output" / "lta_to_bca_ad_matches.csv").is_file()
+    else LTA_OUT / "lta_to_bca_ad_matches.csv"
+)
 BCA_PDF_URL = "https://file.go.gov.sg/bca-coa2025.pdf"
+AD_PDF_URL = "https://isomer-user-content.by.gov.sg/338/9b829cff-5743-47b1-8fbf-b4c8f426d6df/approved-document-v7-07.pdf"
+LTA_PDF_URL = "https://www.lta.gov.sg/content/dam/ltagov/industry_innovations/industry_matters/development_construction_resources/vehicle_parking/pdf/cop_on_vehicle_parking_provision_in_development_proposals_2019_edition.pdf"
 SCDF_PDF_URL = "https://www.scdf.gov.sg/docs/default-source/firecode-whole-document-with-annotations/firecode_full_latest_07jul2026.pdf?sfvrsn=a794fc8b_0"
 
 SYNONYMS = {
@@ -42,7 +53,8 @@ SYNONYMS = {
     "alarm": ["alarm", "emergency push-button", "pull-cord", "visualalarm", "sounder", "fire alarm", "assistance alarm"],
     "stair": ["stair", "staircase", "step", "handrail", "tgsi", "nosing", "railing"],
     "staircase": ["stair", "staircase", "step", "handrail", "tgsi", "nosing", "railing"],
-    "parking": ["parking", "carpark", "parking lot", "alighting", "boarding"],
+    "parking": ["parking", "carpark", "car park", "parking lot", "alighting", "boarding", "headroom", "aisle"],
+    "headroom": ["headroom", "height clearance", "ceiling height", "2200mm", "2.2 metres", "soffit", "underside"],
     "shower": ["shower", "asf", "shower seat", "sanitary"],
     "basin": ["wash basin", "washhandbasin", "basin", "tap", "mirror"],
     "railing": ["railing", "handrail", "grab bar", "guardrail", "barrier", "bollard"],
@@ -114,6 +126,53 @@ class ComplianceStore:
                 self.scdf_neighbors[src].append({"title": tgt, "type": stype_map.get(tgt, "")})
                 self.scdf_neighbors[tgt].append({"title": src, "type": stype_map.get(src, "")})
 
+        # Load Colab GPU scopes: BCA Approved Document (ad) + LTA Vehicle Parking (lta_parking)
+        self.ad_entities = pd.read_parquet(AD_OUT / "entities.parquet") if (AD_OUT / "entities.parquet").is_file() else pd.DataFrame()
+        self.ad_rels = pd.read_parquet(AD_OUT / "relationships.parquet") if (AD_OUT / "relationships.parquet").is_file() else pd.DataFrame()
+        self.ad_unit_page = {}
+        self.ad_neighbors = defaultdict(list)
+        if not self.ad_entities.empty and (AD_OUT / "documents.parquet").is_file():
+            ad_docs = pd.read_parquet(AD_OUT / "documents.parquet")
+            ad_units = pd.read_parquet(AD_OUT / "text_units.parquet")
+            adoc_page = {
+                str(r.id): (int(m.group(1)) if (m := re.search(r"p\.\s*(\d+)", str(r.title))) else None)
+                for r in ad_docs.itertuples(index=False)
+            }
+            for r in ad_units.itertuples(index=False):
+                doc_ids = r.document_ids if r.document_ids is not None else []
+                first_doc = str(doc_ids[0]) if len(doc_ids) else ""
+                self.ad_unit_page[str(r.id)] = adoc_page.get(first_doc)
+            for r in self.ad_rels.itertuples(index=False):
+                src, tgt, desc = str(r.source), str(r.target), str(r.description or "")
+                self.ad_neighbors[src].append({"title": tgt, "desc": desc})
+                self.ad_neighbors[tgt].append({"title": src, "desc": desc})
+
+        self.lta_entities = pd.read_parquet(LTA_OUT / "entities.parquet") if (LTA_OUT / "entities.parquet").is_file() else pd.DataFrame()
+        self.lta_rels = pd.read_parquet(LTA_OUT / "relationships.parquet") if (LTA_OUT / "relationships.parquet").is_file() else pd.DataFrame()
+        self.lta_unit_page = {}
+        self.lta_neighbors = defaultdict(list)
+        if not self.lta_entities.empty and (LTA_OUT / "documents.parquet").is_file():
+            lta_docs = pd.read_parquet(LTA_OUT / "documents.parquet")
+            lta_units = pd.read_parquet(LTA_OUT / "text_units.parquet")
+            ldoc_page = {
+                str(r.id): (int(m.group(1)) if (m := re.search(r"p\.\s*(\d+)", str(r.title))) else None)
+                for r in lta_docs.itertuples(index=False)
+            }
+            for r in lta_units.itertuples(index=False):
+                doc_ids = r.document_ids if r.document_ids is not None else []
+                first_doc = str(doc_ids[0]) if len(doc_ids) else ""
+                self.lta_unit_page[str(r.id)] = ldoc_page.get(first_doc)
+            for r in self.lta_rels.itertuples(index=False):
+                src, tgt, desc = str(r.source), str(r.target), str(r.description or "")
+                self.lta_neighbors[src].append({"title": tgt, "desc": desc})
+                self.lta_neighbors[tgt].append({"title": src, "desc": desc})
+
+        self.lta_ad_map = defaultdict(list)
+        if LTA_AD_MATCHES_CSV.is_file():
+            lad_df = pd.read_csv(LTA_AD_MATCHES_CSV)
+            for r in lad_df.itertuples(index=False):
+                self.lta_ad_map[str(r.lta_entity)].append({"ad_entity": str(r.ad_entity), "score": float(r.cosine_score)})
+
         # Pre-index text_unit_id -> PDF page number
         doc_page = {}
         for r in self.bca_docs.itertuples(index=False):
@@ -137,6 +196,8 @@ class ComplianceStore:
             "bca_relationships": len(self.bca_rels),
             "scdf_pages": len(self.scdf_pages),
             "scdf_entities": len(self.scdf_entities),
+            "ad_entities": len(self.ad_entities),
+            "lta_entities": len(self.lta_entities),
             "ifcsg_components": int((self.ifc_entities["type"] == "COMPONENT").sum()),
             "ifcsg_entities": int((self.ifc_entities["type"] == "IFC_ENTITY").sum()),
             "ifcsg_psets": int((self.ifc_entities["type"] == "PROPERTY_SET").sum()),
@@ -315,6 +376,65 @@ class ComplianceStore:
                 item["related_measurements"] = [n["title"] for n in nbrs if n["type"] == "MEASUREMENT"][:6]
                 item["related_objects"] = [n["title"] for n in nbrs if n["type"] in {"SPACE", "COMPONENT", "BUILDING ELEMENT", "SYSTEM"}][:5]
 
+        # 4d. BCA Approved Document V7.08 (Colab GPU GraphRAG)
+        ad_clauses = []
+        if not self.ad_entities.empty:
+            for r in self.ad_entities.itertuples(index=False):
+                title, desc, etype = str(r.title), str(r.description or ""), str(r.type)
+                if etype not in {"CLAUSE", "TABLE", "SECTION", "STANDARD"}:
+                    continue
+                sc = self._score_blob(f"{title} {title} {desc}", raw_terms, expanded_terms)
+                if sc > 0:
+                    pages = sorted({
+                        self.ad_unit_page[str(uid)]
+                        for uid in (r.text_unit_ids if r.text_unit_ids is not None else [])
+                        if str(uid) in self.ad_unit_page and self.ad_unit_page[str(uid)] is not None
+                    })
+                    gpu_links = [
+                        n["title"] for n in self.ad_neighbors.get(title, [])
+                        if "gpu_semantic" in n["desc"] or n["title"].startswith("STANDARD:")
+                    ][:5]
+                    ad_clauses.append({
+                        "title": title,
+                        "type": etype,
+                        "degree": int(r.degree),
+                        "description": desc,
+                        "pages": pages,
+                        "pdf_url": f"{AD_PDF_URL}#page={pages[0]}" if pages else None,
+                        "gpu_links": gpu_links,
+                        "score": round(sc + min(int(r.degree), 20) * 0.08, 2),
+                    })
+            ad_clauses.sort(key=lambda x: (-x["score"], -x["degree"], x["title"]))
+            ad_clauses = ad_clauses[:20]
+
+        # 4e. LTA Vehicle Parking Provision Code (Colab GPU GraphRAG + Cross-Agency BCA AD Links)
+        lta_clauses = []
+        if not self.lta_entities.empty:
+            for r in self.lta_entities.itertuples(index=False):
+                title, desc, etype = str(r.title), str(r.description or ""), str(r.type)
+                if etype not in {"CLAUSE", "TABLE", "DIAGRAM", "CHAPTER"}:
+                    continue
+                sc = self._score_blob(f"{title} {title} {desc}", raw_terms, expanded_terms)
+                if sc > 0:
+                    pages = sorted({
+                        self.lta_unit_page[str(uid)]
+                        for uid in (r.text_unit_ids if r.text_unit_ids is not None else [])
+                        if str(uid) in self.lta_unit_page and self.lta_unit_page[str(uid)] is not None
+                    })
+                    cross_ad = [f"{m['ad_entity']} ({m['score']:.3f})" for m in self.lta_ad_map.get(title, [])[:3]]
+                    lta_clauses.append({
+                        "title": title,
+                        "type": etype,
+                        "degree": int(r.degree),
+                        "description": desc,
+                        "pages": pages,
+                        "pdf_url": f"{LTA_PDF_URL}#page={pages[0]}" if pages else None,
+                        "cross_ad": cross_ad,
+                        "score": round(sc + min(int(r.degree), 20) * 0.08, 2),
+                    })
+            lta_clauses.sort(key=lambda x: (-x["score"], -x["degree"], x["title"]))
+            lta_clauses = lta_clauses[:20]
+
         # 5. IFC+SG Matched Components (direct text + pre-computed gemini-embedding-2 BCA->IFCSG matches)
         vector_boost = defaultdict(float)
         if not self.auto_matches.empty and matched_bca_titles:
@@ -436,6 +556,8 @@ class ComplianceStore:
                 "pdf_pages": page_hits[:12],
                 "scdf_clauses": scdf_clauses,
                 "scdf_pages": scdf_hits[:18],
+                "ad_clauses": ad_clauses,
+                "lta_clauses": lta_clauses,
             },
             "ifcsg": {
                 "components": top_components,
@@ -736,6 +858,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
     <span class="chip" onclick="quick('railing')">railing</span>
     <span class="chip" onclick="quick('shower')">shower</span>
     <span class="chip" onclick="quick('parking')">parking</span>
+    <span class="chip" onclick="quick('headroom')">headroom</span>
+    <span class="chip" onclick="quick('staircase')">staircase</span>
     <span class="chip" onclick="quick('refuse')">refuse chute</span>
     <span class="chip-label" style="margin-left:14px;">Agency:</span>
     <span id="agencyChips"></span>
@@ -759,6 +883,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       <button class="tab" onclick="switchDesignTab('clauses', this)">BCA Clauses (116p Graph)</button>
       <button class="tab" onclick="switchDesignTab('measurements', this)">Dimensions & Conditions</button>
       <button class="tab" onclick="switchDesignTab('pages', this)">BCA PDF Pages</button>
+      <button class="tab" onclick="switchDesignTab('ad', this)">BCA Approved Doc (85p GPU)</button>
+      <button class="tab" onclick="switchDesignTab('lta', this)">LTA Parking (96p GPU)</button>
       <button class="tab" onclick="switchDesignTab('scdf', this)">SCDF Fire Code (540p)</button>
     </div>
     <div id="designBody"></div>
@@ -826,14 +952,14 @@ async function runSearch() {
   currentData = await res.json();
   const s = currentData.stats;
   document.getElementById("statsLine").textContent =
-    `BCA COA 2025 v1.1 (${s.bca_pages}p · ${s.bca_entities.toLocaleString()} entities)  |  SCDF Fire Code 2023 (${s.scdf_pages}p · ${(s.scdf_entities||0).toLocaleString()} entities)  |  CORENET X IFC+SG Sep 2026 (${s.ifcsg_components} components · ${s.ifcsg_parameters.toLocaleString()} parameters)`;
+    `BCA COA (${s.bca_pages}p)  |  BCA Approved Doc V7.08 (${s.ad_entities||0} GPU nodes)  |  LTA Parking (${s.lta_entities||0} GPU nodes)  |  SCDF Fire (${s.scdf_pages}p)  |  CORENET X IFC+SG (${s.ifcsg_components} components · ${s.ifcsg_parameters.toLocaleString()} params)`;
   renderAgencyChips(s.agencies);
   document.getElementById("expandedInfo").textContent =
     `Matched terms (${currentData.expanded_terms.length}): ${currentData.expanded_terms.join(", ")}`;
   const d = currentData.design;
   const i = currentData.ifcsg;
   document.getElementById("designCount").textContent =
-    `${d.bridge_checks.length} checks · ${d.bca_clauses.length} BCA clauses · ${d.scdf_pages.length} SCDF pages`;
+    `${d.bridge_checks.length} checks · ${d.bca_clauses.length} COA · ${(d.ad_clauses||[]).length} AD · ${(d.lta_clauses||[]).length} LTA · ${d.scdf_pages.length} SCDF`;
   document.getElementById("ifcCount").textContent =
     `${i.components.length} components · ${i.parameters.length} parameters`;
   renderDesign();
@@ -883,6 +1009,21 @@ function renderDesign() {
             <a style="margin-left:auto;font-size:12px;" href="${esc(c.source_url)}" target="_blank">Source ↗</a>
           </div>
           <p>${esc(c.text)}</p>
+        </div>
+      `).join("");
+    }
+    if ((d.lta_clauses && d.lta_clauses.length) || (d.ad_clauses && d.ad_clauses.length)) {
+      html += `<h3 style="font-size:13px;color:var(--green);margin:14px 0 8px;">Colab GPU Multi-Code Graph Hits (BCA Approved Document V7.08 + LTA Vehicle Parking)</h3>`;
+      html += [...(d.lta_clauses||[]).slice(0, 4).map(x => ({...x, ag: 'LTA'})), ...(d.ad_clauses||[]).slice(0, 4).map(x => ({...x, ag: 'BCA-AD'}))].map(c => `
+        <div class="card">
+          <div class="card-title">
+            <span class="badge ${c.ag==='LTA'?'b-purple':'b-green'}">${esc(c.ag)} · ${esc(c.type)}</span>
+            <span>${esc(c.title)}</span>
+            ${c.pages && c.pages.length ? `<a style="margin-left:auto;font-size:12px;" href="${esc(c.pdf_url)}" target="_blank">PDF p. ${c.pages.join(", ")} ↗</a>` : ""}
+          </div>
+          <p style="white-space:pre-wrap;">${esc(c.description.slice(0, 420))}${c.description.length > 420 ? "..." : ""}</p>
+          ${(c.cross_ad && c.cross_ad.length) ? `<p><strong>🔗 Colab GPU Cross-Agency Match (BCA AD):</strong> ${c.cross_ad.map(m => `<span class="badge b-green">${esc(m)}</span>`).join(" ")}</p>` : ""}
+          ${(c.gpu_links && c.gpu_links.length) ? `<p><strong>🔗 GPU Linked Clauses/Standards:</strong> ${c.gpu_links.map(m => `<code>${esc(m)}</code>`).join(" ")}</p>` : ""}
         </div>
       `).join("");
     }
@@ -961,6 +1102,34 @@ function renderDesign() {
       `).join("");
     }
     el.innerHTML = html || `<div class="empty">No matching SCDF Fire Code 2023 results found.</div>`;
+  } else if (designTab === "ad") {
+    const items = d.ad_clauses || [];
+    if (!items.length) { el.innerHTML = `<div class="empty">No matching BCA Approved Document V7.08 nodes found.</div>`; return; }
+    el.innerHTML = items.map(c => `
+      <div class="card">
+        <div class="card-title">
+          <span class="badge b-green">BCA AD · ${esc(c.type)}</span>
+          <span>${esc(c.title)}</span>
+          ${c.pages.length ? `<a style="margin-left:auto;font-size:12px;" href="${esc(c.pdf_url)}" target="_blank">AD PDF p. ${c.pages.join(", ")} ↗</a>` : ""}
+        </div>
+        <p style="white-space:pre-wrap;">${esc(c.description)}</p>
+        ${(c.gpu_links && c.gpu_links.length) ? `<p><strong>🔗 GPU Linked Clauses / Standards:</strong> ${c.gpu_links.map(m => `<code>${esc(m)}</code>`).join(" ")}</p>` : ""}
+      </div>
+    `).join("");
+  } else if (designTab === "lta") {
+    const items = d.lta_clauses || [];
+    if (!items.length) { el.innerHTML = `<div class="empty">No matching LTA Vehicle Parking Code nodes found.</div>`; return; }
+    el.innerHTML = items.map(c => `
+      <div class="card">
+        <div class="card-title">
+          <span class="badge b-purple">LTA · ${esc(c.type)}</span>
+          <span>${esc(c.title)}</span>
+          ${c.pages.length ? `<a style="margin-left:auto;font-size:12px;" href="${esc(c.pdf_url)}" target="_blank">LTA PDF p. ${c.pages.join(", ")} ↗</a>` : ""}
+        </div>
+        <p style="white-space:pre-wrap;">${esc(c.description)}</p>
+        ${(c.cross_ad && c.cross_ad.length) ? `<p><strong>🔗 Colab GPU Cross-Agency Match (BCA Approved Doc):</strong> ${c.cross_ad.map(m => `<span class="badge b-green">${esc(m)}</span>`).join(" ")}</p>` : ""}
+      </div>
+    `).join("");
   }
 }
 

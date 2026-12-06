@@ -1,0 +1,47 @@
+lta_entity,lta_type,ad_entity,ad_type,rank,cosine_score
+LTA Clause 2.1.5,CLAUSE,AD Clause C.3.2.2,CLAUSE,1,0.7662
+LTA Clause 3.2.2,CLAUSE,AD Table p.19-1 (p.19),TABLE,1,0.7269
+LTA Clause 2.1.5,CLAUSE,AD Clause C.3.2.1,CLAUSE,2,0.726
+LTA Table p.13-1 (p.13),TABLE,AD Clause C.3.2.2,CLAUSE,1,0.7253
+LTA Clause 4.8,CLAUSE,AD Clause D.2.4,CLAUSE,1,0.7245
+LTA Table p.93-1 (p.93),TABLE,AD Table p.19-1 (p.19),TABLE,1,0.7182
+LTA Clause 3.2.2,CLAUSE,AD Table p.15-1 (p.15),TABLE,2,0.7161
+LTA Table p.93-1 (p.93),TABLE,AD Table p.7-1 (p.7),TABLE,2,0.7111
+LTA Clause 3.2.2,CLAUSE,AD Clause H.3.2.1,CLAUSE,3,0.7093
+LTA Clause 2.1.5,CLAUSE,AD Clause H.3.2.1,CLAUSE,3,0.7066
+LTA Table p.93-1 (p.93),TABLE,AD Table p.11-1 (p.11),TABLE,3,0.7051
+LTA Table 2 (p.82),TABLE,AD Table p.7-1 (p.7),TABLE,1,0.7023
+LTA Clause 3.2.1,CLAUSE,AD Clause G.3.2.1,CLAUSE,1,0.6996
+LTA Table p.35-1 (p.35),TABLE,AD Table p.11-2 (p.11),TABLE,1,0.6996
+LTA Table p.35-1 (p.35),TABLE,AD Table p.51-1 (p.51),TABLE,2,0.6991
+LTA Clause 3.2.1,CLAUSE,AD Clause C.3.2.2,CLAUSE,2,0.6979
+LTA Table 3.2.2 (p.44),TABLE,AD Table p.15-1 (p.15),TABLE,1,0.696
+LTA Table p.90-1 (p.90),TABLE,AD Table p.7-1 (p.7),TABLE,1,0.6957
+LTA Clause 4.9,CLAUSE,AD Clause D.2.4,CLAUSE,1,0.6929
+LTA Clause 3.2.1,CLAUSE,AD Clause G.2.3,CLAUSE,3,0.6928
+LTA Table p.90-1 (p.90),TABLE,AD Table p.6-1 (p.6),TABLE,2,0.6927
+LTA Diagram: Geometry Spec p.44 (p.44),DIAGRAM,AD Table p.19-1 (p.19),TABLE,1,0.6921
+LTA Clause 2.1,CLAUSE,AD Clause D.2,CLAUSE,1,0.6912
+LTA Table 2 (p.75),TABLE,AD Table p.7-1 (p.7),TABLE,1,0.6908
+LTA Clause 2.1.1,CLAUSE,AD Clause C.3.2.2,CLAUSE,1,0.6903
+LTA Diagram: Geometry Spec p.57 (p.57),DIAGRAM,AD Table p.19-1 (p.19),TABLE,1,0.6888
+LTA Clause 4.9,CLAUSE,AD Clause D.2.1,CLAUSE,2,0.6887
+LTA Table p.90-1 (p.90),TABLE,AD Table p.74-1 (p.74),TABLE,3,0.6882
+LTA Table 2 (p.82),TABLE,AD Table p.6-1 (p.6),TABLE,2,0.6879
+LTA Table 2 (p.80),TABLE,AD Table p.7-1 (p.7),TABLE,1,0.6866
+LTA Table 3.2.2 (p.44),TABLE,AD Table p.19-1 (p.19),TABLE,2,0.6862
+LTA Table 2 (p.74),TABLE,AD Table p.7-1 (p.7),TABLE,1,0.6858
+LTA Table 2 (p.86),TABLE,AD Table p.7-1 (p.7),TABLE,1,0.6856
+LTA Table 2 (p.73),TABLE,AD Table p.6-1 (p.6),TABLE,1,0.685
+LTA Clause 3.3,CLAUSE,AD Clause K.1.1,CLAUSE,1,0.6848
+LTA Table 5.1 (p.71),TABLE,AD Table p.74-1 (p.74),TABLE,1,0.6846
+LTA Clause 3.3.1,CLAUSE,AD Clause G.3.2.2,CLAUSE,1,0.6843
+LTA Table 2 (p.88),TABLE,AD Table p.7-1 (p.7),TABLE,1,0.684
+LTA Clause 3.3.1,CLAUSE,AD Clause G.3.2.1,CLAUSE,2,0.6837
+LTA Clause 3.3,CLAUSE,AD Clause O.2.2,CLAUSE,2,0.6835
+LTA Table p.30-1 (p.30),TABLE,AD Table p.19-1 (p.19),TABLE,1,0.6834
+LTA Table 2 (p.80),TABLE,AD Table p.6-1 (p.6),TABLE,2,0.6832
+LTA Table 2 (p.77),TABLE,AD Table p.12-1 (p.12),TABLE,1,0.6817
+LTA Table 5.1 (p.71),TABLE,AD Table p.14-1 (p.14),TABLE,2,0.681
+LTA Diagram: Geometry Spec p.10 (p.10),DIAGRAM,AD Table p.19-1 (p.19),TABLE,1,0.6804
+LTA Clause 4.1,CLAUSE,AD Clause O.2.1,CLAUSE,1,0.6802
