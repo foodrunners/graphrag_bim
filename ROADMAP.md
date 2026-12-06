@@ -15,17 +15,23 @@ Current branch: `feat/ifcsg-semantic-layer` (GitHub: `https://github.com/foodrun
 
 - [x] **Interactive Knowledge Graph Explorer & Studio UI** (`_tools/ui_app.py`) — Redesigned into a 3-mode **Singapore BIM Compliance Studio** (Light Architectural Studio + Dark Blueprint themes, 5 real-world design scenario starters, rendered HTML tables, highlighted dimension pills, interactive `<canvas>` Force-Directed Knowledge Graph with PNG export, and Revit/Archicad/IFC4 BIM Modeler Handoff).
 
-## Stage 03 Indexing Options (Choose Track A or Track B for Each New Code)
+## Stage 03 Indexing Options (Choose Track A, Track B, or Track C for Each New Code)
 - **Track A — Microsoft GraphRAG (`graphrag index`):** Uses `gemini-3.8-flash` + `gemini-embedding-2` with `max_gleanings: 0`, `max_cluster_size: 25`, `use_lcc: false` (already default in `_tools/prepare.py`). Best when you want Microsoft's `graphrag query --method local|global` CLI and community reports.
-- **Track B — Local / Antigravity Builder + `gemini-embedding-2`:** Uses Python parsers + Antigravity review to build the exact same `entities.parquet` & `relationships.parquet` locally (zero chat-API cost), then calls Google's API only for `gemini-embedding-2` (`~$0.01–$0.50`). Mandatory for structured Excel files and available as a low-cost option for future numbered PDFs (BCA Approved Document V7.08, URA, PUB, NEA).
+- **Track B — Local / Antigravity Builder + `gemini-embedding-2`:** Uses Python parsers + Antigravity review to build the exact same `entities.parquet` & `relationships.parquet` locally (zero chat-API cost), then calls Google's API only for `gemini-embedding-2` (`~$0.01–$0.50`). Mandatory for structured Excel files.
+- **Track C — Google Colab Pro+ GPU Builder (`_tools/colab_gpu_code_indexer.ipynb` via `colab-mcp`):** `$0` API token cost. Extracts clauses, structured Markdown tables, and geometry diagrams, embeds on Colab GPU (`T4`/`A100` with `BAAI/bge-large-en-v1.5`), discovers cross-agency semantic links, and syncs clean Parquet bundles directly into this repo.
 
-## Next Steps (In Order — Starting on Laptop #2)
-1. **Interactive Knowledge Graph Explorer UI (inside `_tools/ui_app.py`)**
-   - Add a **Force-Directed Graph Visualization** tab (clean Obsidian-style nodes-and-edges map filtered to the active search query — color-coded by BCA / SCDF / CORENET X IFC+SG, clickable nodes, zoom/pan, and **Export PNG** for slides & promos) + an in-app Q&A search bar so you don't need the coding chat window to search.
-2. **Merge `feat/ifcsg-semantic-layer` → `main` on GitHub** (`https://github.com/foodrunners/graphrag_bim`).
-3. **Add BCA Approved Document V7.08 PDF using Track B** (Local/Antigravity builder + `gemini-embedding-2` for `~$0.20`) and expand `05_ifcsg/bridge.json` verified checks.
-4. **Live `.ifc` model checking (`IfcOpenShell`)**
-   - Load a sample CORENET X `.ifc` model into Stage 05 → Stage 04 and the browser UI to run real `GlobalId` pass/fail checks.
+## Next Steps (In Order — Starting on PC #2)
+> **Full Architectural Blueprint:** See [`architecture/AI_QP_ARCHITECT_ROADMAP.md`](architecture/AI_QP_ARCHITECT_ROADMAP.md) for how we turn GraphRAG retrieval into a reasoning **AI Qualified Person (QP) Architect** powered by Google Colab GPUs.
+
+1. **Layer 1 — Add the "AI QP Architect Brief" & Project Context Bar in `_tools/ui_app.py`**
+   - Filter out non-applicable clauses (e.g. conventional ramp vs. mechanised car lift), resolve the **strictest governing dimension** across agencies, surface **cross-agency clashes** (e.g. SCDF fire closer vs. BCA `<= 30 N` force), and ask clarifying questions when tables depend on Purpose Group / GFA.
+2. **Layer 2 — Batch "Clause & Diagram -> IF/THEN Logic" Compiler on Colab `A100` / `G4` GPU (`$0` API cost)**
+   - Run an open-weight 32B–72B Reasoning/Vision model via `vLLM` on Colab GPU to compile prose clauses, tables, and dimension drawings into `05_ifcsg/compiled_qp_rules.parquet` + pre-mined Cross-Agency Clash Playbooks (`04_review/qp_governing_playbooks.json`).
+3. **Complete All 7 CORENET X Agencies on Colab `T4` GPU (`_tools/colab_gpu_code_indexer.ipynb`)**
+   - Index **NEA COPEH** (toilets & refuse chutes), **URA GFA Handbook**, **PUB Surface Water Drainage**, and **NParks Greenery**.
+4. **Layer 3 — Live `.ifc` & `.e57` Model Auto-Checking (`IfcOpenShell` + Colab GPU Raycasting/Blender)**
+   - Load real CORENET X `.ifc` models into Stage 05 → Stage 04 and `_tools/ui_app.py` to run automated `GlobalId` pass/fail checks.
+5. **Merge `feat/ifcsg-semantic-layer` → `main` on GitHub** (`https://github.com/foodrunners/graphrag_bim`).
 
 ## Laptop #2 Quick Setup Checklist
 1. `git clone -b feat/ifcsg-semantic-layer https://github.com/foodrunners/graphrag_bim.git`
