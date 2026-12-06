@@ -406,6 +406,42 @@ def main():
         dest, n = export_ifcsg_bridge(full_title_map=full_map, multicode_title_map=mc_map, scdf_title_map=scdf_map)
         print(f"Exported ifcsg bridge -> {dest} ({n} notes)")
 
+    # Ensure .obsidian/graph.json color groups exist on fresh clones (since .obsidian/ is gitignored)
+    obs_dir = ROOT / ".obsidian"
+    obs_dir.mkdir(parents=True, exist_ok=True)
+    graph_cfg = obs_dir / "graph.json"
+    if not graph_cfg.is_file() or args.scope == "all":
+        graph_cfg.write_text(json.dumps({
+            "collapse-filter": False,
+            "search": "path:03_graphrag/obsidian_graph",
+            "showTags": False,
+            "showAttachments": False,
+            "hideUnresolved": False,
+            "showOrphans": True,
+            "collapse-color-groups": False,
+            "colorGroups": [
+                {"query": "path:03_graphrag/obsidian_graph/ifcsg", "color": {"a": 1, "rgb": 16096779}},
+                {"query": "path:03_graphrag/obsidian_graph/ad", "color": {"a": 1, "rgb": 1096065}},
+                {"query": "path:03_graphrag/obsidian_graph/lta_parking", "color": {"a": 1, "rgb": 11032055}},
+                {"query": "path:03_graphrag/obsidian_graph/scdf", "color": {"a": 1, "rgb": 15680580}},
+                {"query": "path:03_graphrag/obsidian_graph/full", "color": {"a": 1, "rgb": 3718648}},
+                {"query": "path:03_graphrag/obsidian_graph/multicode", "color": {"a": 1, "rgb": 1357990}},
+            ],
+            "collapse-display": False,
+            "showArrow": True,
+            "textFadeMultiplier": 0,
+            "nodeSizeMultiplier": 1.1,
+            "lineSizeMultiplier": 1,
+            "collapse-forces": False,
+            "centerStrength": 0.33,
+            "repelStrength": 10,
+            "linkStrength": 1,
+            "linkDistance": 35,
+            "scale": 0.08,
+            "close": False,
+        }, indent=2), encoding="utf-8")
+        print(f"Updated Obsidian Graph color groups -> {graph_cfg}")
+
 
 if __name__ == "__main__":
     main()
